@@ -25,14 +25,14 @@ export QMK_HOME
 KEYBOARD="ferris/sweep"
 KEYMAP="wellum"
 CONVERT="${WELLUM_CONVERT-rp2040_ce}"
-SRC_DIR="$SELF/keymap"
+SRC_DIR="${WELLUM_KEYMAP_SRC:-$SELF/keymap}"
 KEYMAP_DIR="$QMK_HOME/keyboards/ferris/sweep/keymaps/$KEYMAP"
 
 mode="${1:-flash}"
 case "$mode" in
   build | flash) ;;
   *)
-    echo "usage: $0 [build|flash]" >&2
+    echo "usage: wellum.sh [build|flash]" >&2
     exit 2
     ;;
 esac
@@ -75,6 +75,11 @@ fi
 echo "==> Building $KEYBOARD:$KEYMAP${CONVERT:+ (CONVERT_TO=$CONVERT)}"
 
 qmk_shell() {
+  # A packaged run has the toolchain in PATH; a checkout uses its devshell.
+  if [[ -n "${WELLUM_QMK_IN_PATH:-}" ]]; then
+    "$@"
+    return
+  fi
   nix --option substitute false develop "$SELF#qmk" --command "$@"
 }
 
